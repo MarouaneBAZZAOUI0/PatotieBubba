@@ -24,13 +24,14 @@ window.App = (function(){
   // path is inside this list, e.g. '/items' or '/items/abc'
   function api(method, path, body){
     if(!DB) return Promise.reject(new Error('No database set in config.js'));
-    pending++;
+    var saving = method !== 'GET'; // only saves count as busy, so reads never block each other
+    if(saving) pending++;
     return fetch(DB + '/lists/' + LIST + path + '.json', {
       method: method, headers: {'Content-Type': 'application/json'},
       body: body === undefined ? undefined : JSON.stringify(body)
     }).then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); })
-      .then(function(j){ pending--; return j; },
-            function(e){ pending--; if(method !== 'GET') toast('Couldn’t save. Check your connection.'); throw e; });
+      .then(function(j){ if(saving) pending--; return j; },
+            function(e){ if(saving) pending--; if(saving) toast('Couldn’t save. Check your connection.'); throw e; });
   }
 
   function local(key, value){
@@ -55,7 +56,7 @@ window.App = (function(){
 
   return {
     config: C, hasDb: !!DB, api: api, local: local, copy: copy, toast: toast,
-    busy: function(){ return pending > 0; },
+    busy: function(){ return pending > 0; }, // true while a save is on its way
     components: {}
   };
 })();
