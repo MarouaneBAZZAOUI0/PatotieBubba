@@ -66,6 +66,10 @@ ul{list-style:none;margin:0;padding:0}
 .txt{flex:1;min-width:0;overflow-wrap:anywhere}
 .txt b{font-weight:600;display:block}
 .txt p{margin:2px 0 0;color:var(--muted);font-size:14px}
+.txt .note{cursor:text;border-radius:6px}
+.txt .note:hover{text-decoration:underline dotted var(--soft)}
+.txt .note.none{color:var(--soft);font-style:italic}
+.noteEdit{width:100%;margin-top:4px;font:14px/1.4 var(--body);color:var(--ink);background:var(--bg);border:1.5px solid var(--pink);border-radius:12px;padding:8px 10px;resize:vertical}
 .txt small{display:block;color:var(--soft);font-size:12px;font-weight:600;margin-top:2px}
 .del{flex:none;min-width:36px;height:36px;border-radius:999px;color:var(--soft);font-size:20px}
 .del:hover{color:var(--pink-deep)}
@@ -241,7 +245,12 @@ dialog textarea{resize:vertical}
     ck.addEventListener('click', function(){ setDone(id, !done); });
     var txt = el('div', 'txt');
     txt.appendChild(el('b', null, it.t));
-    if(it.n) txt.appendChild(el('p', null, it.n));
+    var note = el('p', 'note' + (it.n ? '' : ' none'), it.n || 'Add a comment');
+    note.tabIndex = 0; note.setAttribute('role', 'button');
+    note.setAttribute('aria-label', 'Edit comment for ' + it.t);
+    note.addEventListener('click', function(){ editNote(id, note); });
+    note.addEventListener('keydown', function(ev){ if(ev.key === 'Enter' || ev.key === ' '){ ev.preventDefault(); editNote(id, note); } });
+    txt.appendChild(note);
     if(done){
       var meta = el('div', 'meta');
       var di = el('input', 'date'); di.type = 'date'; di.value = it.at || '';
@@ -256,7 +265,31 @@ dialog textarea{resize:vertical}
     return li;
   }
 
+  var editing = false;
+  function editNote(id, note){
+    var it = items[id]; if(!it || editing) return;
+    editing = true;
+    var ta = el('textarea', 'noteEdit'); ta.value = it.n || ''; ta.rows = 2; ta.maxLength = 300;
+    ta.placeholder = 'Write a comment'; ta.setAttribute('aria-label', 'Comment for ' + it.t);
+    var cancelled = false;
+    ta.addEventListener('keydown', function(ev){
+      if(ev.key === 'Enter' && !ev.shiftKey){ ev.preventDefault(); ta.blur(); }
+      if(ev.key === 'Escape'){ cancelled = true; ta.blur(); }
+    });
+    ta.addEventListener('blur', function(){
+      editing = false;
+      var val = ta.value.trim();
+      if(!cancelled && items[id] && val !== (items[id].n || '')){
+        items[id].n = val; write('PATCH', id, {n: val});
+      }
+      lastSig = ''; render();
+    });
+    note.replaceWith(ta); ta.focus();
+    ta.setSelectionRange(ta.value.length, ta.value.length);
+  }
+
   function render(){
+    if(editing) return;
     var sig = JSON.stringify(items); if(sig === lastSig) return; lastSig = sig;
     var ids = Object.keys(items).filter(function(k){ return valid(items[k]); });
     var todo = ids.filter(function(k){ return !items[k].d; }).sort(function(a,b){ return (items[a].c||0) - (items[b].c||0); });
