@@ -106,23 +106,36 @@ App.components.checklist = function(root){
   }
   function remove(id){ delete items[id]; render(); write('DELETE', id); }
 
-  function editNote(id, note){
+  // Edit a task's title ('t') or comment ('n') in place.
+  // Save by tapping outside or pressing Enter; Esc cancels. A title can't be left empty.
+  function editField(id, node, field){
     var it = items[id]; if(!it || editing) return;
     editing = true;
-    var ta = el('textarea', 'noteEdit'); ta.value = it.n || ''; ta.rows = 2; ta.maxLength = 300;
-    ta.placeholder = 'Write a comment'; ta.setAttribute('aria-label', 'Comment for ' + it.t);
+    var isTitle = field === 't';
+    var box = isTitle ? el('input', 'titleEdit') : el('textarea', 'noteEdit');
+    if(!isTitle) box.rows = 2;
+    box.value = it[field] || ''; box.maxLength = isTitle ? 80 : 300;
+    box.placeholder = isTitle ? 'Task title' : 'Write a comment';
+    box.setAttribute('aria-label', (isTitle ? 'Title of ' : 'Comment for ') + it.t);
     var cancelled = false;
-    ta.addEventListener('keydown', function(ev){
-      if(ev.key === 'Enter' && !ev.shiftKey){ ev.preventDefault(); ta.blur(); }
-      if(ev.key === 'Escape'){ cancelled = true; ta.blur(); }
+    box.addEventListener('keydown', function(ev){
+      if(ev.key === 'Enter' && !ev.shiftKey){ ev.preventDefault(); box.blur(); }
+      if(ev.key === 'Escape'){ cancelled = true; box.blur(); }
     });
-    ta.addEventListener('blur', function(){
+    box.addEventListener('blur', function(){
       editing = false;
-      var val = ta.value.trim();
-      if(!cancelled && items[id] && val !== (items[id].n || '')){ items[id].n = val; write('PATCH', id, {n: val}); }
+      var val = box.value.trim();
+      if(!cancelled && items[id] && !(isTitle && !val) && val !== (items[id][field] || '')){
+        items[id][field] = val; var patch = {}; patch[field] = val; write('PATCH', id, patch);
+      }
       lastSig = ''; render();
     });
-    note.replaceWith(ta); ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length);
+    node.replaceWith(box); box.focus(); box.setSelectionRange(box.value.length, box.value.length);
+  }
+  function editable(node, label, onEdit){
+    node.tabIndex = 0; node.setAttribute('role', 'button'); node.setAttribute('aria-label', label);
+    node.addEventListener('click', onEdit);
+    node.addEventListener('keydown', function(ev){ if(ev.key === 'Enter' || ev.key === ' '){ ev.preventDefault(); onEdit(); } });
   }
 
   // ---------- Drawing ----------
@@ -157,11 +170,11 @@ App.components.checklist = function(root){
     ck.addEventListener('click', function(){ setDone(id, !done); });
 
     var txt = el('div', 'txt');
-    txt.appendChild(el('b', null, it.t));
+    var title = el('b', 'title', it.t);
+    editable(title, 'Edit title: ' + it.t, function(){ editField(id, title, 't'); });
+    txt.appendChild(title);
     var note = el('p', 'note' + (it.n ? '' : ' none'), it.n || 'Add a comment');
-    note.tabIndex = 0; note.setAttribute('role', 'button'); note.setAttribute('aria-label', 'Edit comment for ' + it.t);
-    note.addEventListener('click', function(){ editNote(id, note); });
-    note.addEventListener('keydown', function(ev){ if(ev.key === 'Enter' || ev.key === ' '){ ev.preventDefault(); editNote(id, note); } });
+    editable(note, 'Edit comment for ' + it.t, function(){ editField(id, note, 'n'); });
     txt.appendChild(note);
 
     if(done){

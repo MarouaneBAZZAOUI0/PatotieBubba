@@ -33,6 +33,9 @@
 .checklist .txt{flex:1;min-width:0;overflow-wrap:anywhere}
 .checklist .txt b{font-weight:600;display:block}
 .checklist .task.is-done b{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--soft)}
+.checklist .title{cursor:text;border-radius:6px}
+.checklist .title:hover{text-decoration:underline dotted var(--soft)}
+.checklist .titleEdit{width:100%;font:600 16px/1.3 var(--body);color:var(--ink);background:var(--bg);border:1.5px solid var(--pink);border-radius:10px;padding:6px 10px}
 .checklist .note{margin:2px 0 0;color:var(--muted);font-size:14px;cursor:text;border-radius:6px}
 .checklist .note:hover{text-decoration:underline dotted var(--soft)}
 .checklist .note.none{color:var(--soft);font-style:italic}
