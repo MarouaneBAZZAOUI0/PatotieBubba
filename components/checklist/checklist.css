@@ -40,6 +40,10 @@
 .checklist .meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:6px}
 .checklist .meta small{color:var(--soft);font-size:12px;font-weight:600}
 .checklist .date{font:600 13px var(--body);color:var(--pink-deep);background:var(--blush);border:0;border-radius:999px;padding:6px 10px;max-width:150px}
+.checklist .move{flex:none;display:grid;gap:2px}
+.checklist .move button{width:34px;height:24px;border-radius:8px;background:var(--blush);color:var(--pink-deep);font-size:11px;line-height:1}
+.checklist .move button:hover{background:var(--line)}
+.checklist .move button:disabled{opacity:.3;cursor:default;background:var(--blush)}
 .checklist .del{flex:none;min-width:36px;height:36px;border-radius:999px;color:var(--soft);font-size:20px}
 .checklist .del:hover{color:var(--pink-deep)}
 .checklist .del.arm{background:var(--pink-deep);color:#fff;font-size:13px;font-weight:700;padding:0 12px}

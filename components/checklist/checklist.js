@@ -7,6 +7,10 @@ App.components.checklist = function(root){
   // ---------- Settings ----------
   var DEFAULT_CATS = [ // used only if config.js has no categories
     { id: "dates", name: "Dates", emoji: "🍓" },
+    { id: "food", name: "Food", emoji: "🍣" },
+    { id: "trips", name: "Trips", emoji: "✈️" },
+    { id: "home", name: "At home", emoji: "🏠" },
+    { id: "adventures", name: "Adventures", emoji: "🎢" }
   ];
   var CATS = (Array.isArray(App.config.categories) ? App.config.categories : [])
     .filter(function(c){ return c && c.id && c.name; });
@@ -63,7 +67,8 @@ App.components.checklist = function(root){
     if(window.Intl && Intl.Segmenter) return Array.from(new Intl.Segmenter().segment(s)).length === 1;
     return s.length <= 8;
   }
-  function byCreated(a, b){ return (items[a].c || 0) - (items[b].c || 0); }
+  function pos(k){ var it = items[k]; return typeof it.o === 'number' ? it.o : (it.c || 0); } // list order
+  function byCreated(a, b){ return pos(a) - pos(b); }
   function byDoneDate(a, b){ return (items[b].at || '').localeCompare(items[a].at || ''); }
 
   // ---------- Saving ----------
@@ -90,6 +95,14 @@ App.components.checklist = function(root){
   function setDate(id, val){
     var it = items[id]; if(!it || !/^\d{4}-\d{2}-\d{2}$/.test(val)) return;
     it.at = val; render(); write('PATCH', id, {at: val});
+  }
+  // swap a task with its neighbour in the same category (dir: -1 up, +1 down)
+  function move(id, dir, list){
+    var i = list.indexOf(id), j = i + dir; if(i < 0 || j < 0 || j >= list.length) return;
+    var other = list[j], a = pos(id), b = pos(other);
+    if(a === b) b = a + dir; // keep them distinct
+    items[id].o = b; items[other].o = a;
+    render(); write('PATCH', id, {o: b}); write('PATCH', other, {o: a});
   }
   function remove(id){ delete items[id]; render(); write('DELETE', id); }
 
@@ -124,7 +137,18 @@ App.components.checklist = function(root){
     return b;
   }
 
-  function taskRow(id, it, done){
+  function moveButtons(id, it, list){
+    var box = el('div', 'move'), i = list.indexOf(id);
+    [[-1, '\u25b2', 'Move up: '], [1, '\u25bc', 'Move down: ']].forEach(function(m){
+      var b = el('button', null, m[1]); b.type = 'button'; b.setAttribute('aria-label', m[2] + it.t);
+      b.disabled = (m[0] < 0 && i === 0) || (m[0] > 0 && i === list.length - 1);
+      b.addEventListener('click', function(){ move(id, m[0], list); });
+      box.appendChild(b);
+    });
+    return box;
+  }
+
+  function taskRow(id, it, done, list){
     var li = el('li', 'task' + (done ? ' is-done' : ''));
 
     var ck = el('button', 'check', done ? '✓' : ''); ck.type = 'button';
@@ -150,7 +174,9 @@ App.components.checklist = function(root){
       txt.appendChild(meta);
     }
 
-    li.appendChild(ck); li.appendChild(el('span', 'emo', it.e || '✨')); li.appendChild(txt); li.appendChild(delButton(id, it));
+    li.appendChild(ck); li.appendChild(el('span', 'emo', it.e || '✨')); li.appendChild(txt);
+    if(!done) li.appendChild(moveButtons(id, it, list));
+    li.appendChild(delButton(id, it));
     return li;
   }
 
@@ -181,7 +207,7 @@ App.components.checklist = function(root){
       }
       sec.appendChild(h);
       var ul = el('ul');
-      mine.forEach(function(k){ ul.appendChild(taskRow(k, items[k], false)); });
+      mine.forEach(function(k){ ul.appendChild(taskRow(k, items[k], false, mine)); });
       if(!mine.length) ul.appendChild(el('li', 'empty', 'Nothing here yet. Tap + to add something.'));
       sec.appendChild(ul); wrap.appendChild(sec);
     });
