@@ -10,6 +10,9 @@ index.html                     ← page layout: which components show, in what o
 style.css                      ← colours and look shared by the whole page
 app.js                         ← shared code: database, copy, messages, starting components
 components/
+  jar/
+    jar.js                     ← Our jar: post-it notes to each other
+    jar.css                    ← its look (post-it colours at the top)
   checklist/
     checklist.js               ← the checklist
     checklist.css              ← its look

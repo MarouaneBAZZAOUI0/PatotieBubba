@@ -1,0 +1,57 @@
+/* Look of the Our jar component. Change the post-it colours here. */
+
+.jar{
+  --her:#ff97a3; --her-ink:#5c0b1c;   /* red post-its */
+  --him:#9fc8ff; --him-ink:#0d2b55;   /* blue post-its */
+  --hand:"Caveat","Segoe Print","Comic Sans MS",cursive;
+  background:var(--card);border:1px solid var(--line);border-radius:22px;
+  box-shadow:0 8px 24px rgba(255,61,139,.08);padding:16px 16px 20px;display:grid;gap:16px;
+}
+
+/* ---------- Header ---------- */
+.jar-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.jar-head h2{font:600 22px/1.1 var(--display);margin:0;display:flex;align-items:center;gap:8px}
+.jar-n{font:700 13px var(--body);color:var(--pink-deep);background:var(--blush);border-radius:999px;padding:3px 9px;font-variant-numeric:tabular-nums}
+.jar-add{background:var(--pink);color:#fff;font-weight:700;padding:10px 16px;border-radius:999px;box-shadow:0 4px 12px rgba(255,61,139,.3)}
+.jar-add:hover{background:var(--pink-deep)}
+
+/* ---------- Post-its: 2 per row on phones, 3 on computers ---------- */
+.jar-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;padding:4px 2px}
+@media (min-width:560px){.jar-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}}
+.note{position:relative;min-height:150px;padding:22px 14px 12px;display:flex;flex-direction:column;
+  box-shadow:0 10px 14px -8px rgba(59,15,38,.35),0 1px 2px rgba(59,15,38,.12);transform:rotate(-1.6deg)}
+.note:nth-child(2n){transform:rotate(1.4deg)}
+.note:nth-child(3n){transform:rotate(-.6deg)}
+.note::before{content:"";position:absolute;top:-8px;left:50%;width:46px;height:16px;transform:translateX(-50%) rotate(-3deg);background:rgba(255,255,255,.6);box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.note.her{background:var(--her);color:var(--her-ink)}
+.note.him{background:var(--him);color:var(--him-ink)}
+.note-text{margin:0;flex:1;font:600 21px/1.15 var(--hand);overflow-wrap:anywhere;white-space:pre-wrap}
+.note-foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 6px;white-space:nowrap;margin-top:10px;font-size:12px;font-weight:600;opacity:.8}
+.note-who{font:700 18px var(--hand)}
+.note-del{position:absolute;top:4px;right:4px;min-width:26px;height:26px;border-radius:999px;font-size:17px;line-height:1;color:inherit;opacity:.55}
+.note-del:hover{opacity:1;background:rgba(255,255,255,.4)}
+.note-del.arm{opacity:1;background:var(--ink);color:#fff;font:700 12px var(--body);padding:0 10px}
+.jar-empty{grid-column:1/-1;margin:0;padding:20px 0;text-align:center;color:var(--muted)}
+
+.jar-more{justify-self:center;background:var(--blush);color:var(--pink-deep);font-weight:700;padding:10px 18px;border-radius:999px}
+.jar-more:hover{background:var(--line)}
+
+/* ---------- Add-note form ---------- */
+.jar dialog{border:0;border-radius:24px;padding:22px;width:min(420px,calc(100% - 32px));color:var(--ink);background:var(--card);box-shadow:0 20px 60px rgba(59,15,38,.25)}
+.jar dialog::backdrop{background:rgba(59,15,38,.35);backdrop-filter:blur(3px)}
+.jar dialog h3{font:600 22px var(--display);margin:0 0 14px}
+.jar dialog label{display:block;font-weight:600;font-size:14px;margin:12px 0 6px}
+.jar-who{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.who{padding:12px;border-radius:14px;font-weight:700;border:2px solid transparent}
+.who.her{background:#ffe3e6;color:var(--her-ink)}
+.who.him{background:#e3efff;color:var(--him-ink)}
+.who.her[aria-checked="true"]{background:var(--her);border-color:var(--her-ink)}
+.who.him[aria-checked="true"]{background:var(--him);border-color:var(--him-ink)}
+.jar textarea{width:100%;font:600 22px/1.2 var(--hand);color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:14px;padding:12px;resize:none}
+.jar-foot{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.jar-err{color:var(--pink-deep);font-size:14px;font-weight:600;min-height:20px;margin:8px 0 0}
+.jar-count{font-size:12px;color:var(--muted);margin-top:8px;font-variant-numeric:tabular-nums}
+.jar-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:8px}
+.jar-actions button{padding:12px 18px;border-radius:999px;font-weight:700}
+.jar .primary{background:var(--pink);color:#fff}
+.jar .ghost{background:var(--blush);color:var(--pink-deep)}
