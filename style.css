@@ -1,0 +1,25 @@
+/* Look shared by the whole page. Change the colours in :root to restyle everything. */
+
+:root{
+  --bg:#fff0f6; --blush:#ffe2ee; --card:#ffffff; --ink:#3b0f26; --muted:#9a5d7a;
+  --line:#f8d0e0; --pink:#ff3d8b; --pink-deep:#cf0f67; --soft:#c39ab0;
+  --display:"Bricolage Grotesque",system-ui,sans-serif; --body:"Figtree",system-ui,sans-serif;
+  color-scheme:light;
+}
+
+*{box-sizing:border-box}
+html,body{margin:0}
+body{min-height:100vh;color:var(--ink);font:16px/1.4 var(--body);
+  background:radial-gradient(circle at 0% 0%,#ffc4dc 0,transparent 42%),radial-gradient(circle at 100% 8%,#ffd9ea 0,transparent 38%),var(--bg);background-attachment:fixed}
+main{max-width:600px;margin:0 auto;padding:28px 16px 90px;display:grid;gap:28px}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,input:focus-visible,textarea:focus-visible,[role="button"]:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+
+/* ---------- Page header ---------- */
+.page-head h1{font:800 44px/1 var(--display);letter-spacing:-.02em;margin:0;color:var(--pink-deep);text-wrap:balance}
+
+/* ---------- Small message at the bottom ("Link copied") ---------- */
+.toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,20px);opacity:0;background:var(--ink);color:#fff;padding:10px 16px;border-radius:999px;font-weight:600;font-size:14px;transition:.2s;pointer-events:none;max-width:calc(100% - 32px);text-align:center;z-index:10}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
