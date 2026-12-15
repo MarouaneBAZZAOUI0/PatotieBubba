@@ -15,17 +15,16 @@
 .jar .jar-add{background:var(--pink);color:#fff;font-weight:700;padding:10px 16px;border-radius:999px;box-shadow:0 4px 12px rgba(255,61,139,.3)}
 .jar .jar-add:hover{background:var(--pink-deep)}
 
-/* ---------- Post-its: 2 per row on phones, 3 on computers ---------- */
-.jar .jar-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;padding:4px 2px}
-@media (min-width:560px){.jar-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}}
-.jar .note{position:relative;min-height:150px;padding:22px 14px 12px;display:flex;flex-direction:column;
+/* ---------- Post-its: square, fixed size; as many per row as fit ---------- */
+.jar .jar-grid{display:grid;grid-template-columns:repeat(auto-fill,150px);justify-content:center;gap:18px;padding:4px 2px}
+.jar .note{position:relative;aspect-ratio:1;padding:22px 14px 12px;display:flex;flex-direction:column;
   box-shadow:0 10px 14px -8px rgba(59,15,38,.35),0 1px 2px rgba(59,15,38,.12);transform:rotate(-1.6deg)}
 .jar .note:nth-child(2n){transform:rotate(1.4deg)}
 .jar .note:nth-child(3n){transform:rotate(-.6deg)}
 .jar .note::before{content:"";position:absolute;top:-8px;left:50%;width:46px;height:16px;transform:translateX(-50%) rotate(-3deg);background:rgba(255,255,255,.6);box-shadow:0 1px 2px rgba(0,0,0,.06)}
 .jar .note.her{background:var(--her);color:var(--her-ink)}
 .jar .note.him{background:var(--him);color:var(--him-ink)}
-.jar .note-text{margin:0;flex:1;font:600 21px/1.15 var(--hand);overflow-wrap:anywhere;white-space:pre-wrap}
+.jar .note-text{margin:0;flex:1;font:600 20px/1.15 var(--hand);overflow-wrap:anywhere;white-space:pre-wrap}
 .jar .note-foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 6px;white-space:nowrap;margin-top:10px;font-size:12px;font-weight:600;opacity:.8}
 .jar .note-who{font:700 18px var(--hand)}
 .jar .note-del{position:absolute;top:4px;right:4px;min-width:26px;height:26px;border-radius:999px;font-size:17px;line-height:1;color:inherit;opacity:.55}
