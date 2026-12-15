@@ -10,9 +10,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
 
 <!-- Page look -->
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=3">
 <!-- Component looks -->
-<link rel="stylesheet" href="components/checklist/checklist.css">
+<link rel="stylesheet" href="components/checklist/checklist.css?v=3">
 </head>
 <body>
 
@@ -27,9 +27,10 @@
 
 <div class="toast" id="toast" role="status"></div>
 
-<!-- Settings, then shared code, then components -->
-<script src="config.js"></script>
-<script src="app.js"></script>
-<script src="components/checklist/checklist.js"></script>
+<!-- Settings, then shared code, then components.
+     After changing any file, raise every ?v= number by one so phones load the new version. -->
+<script src="config.js?v=3"></script>
+<script src="app.js?v=3"></script>
+<script src="components/checklist/checklist.js?v=3"></script>
 </body>
 </html>

@@ -1,72 +1,75 @@
-/* Look of the checklist component. Colours come from :root in style.css. */
+// Shared code that every component can use:
+//   App.config        settings from config.js
+//   App.api(...)      read and write the shared database
+//   App.hasDb         true once the database address is set in config.js
+//   App.local(...)    save on this phone only (used until the database is set up)
+//   App.copy(...)     copy text and show a message
+//   App.toast(...)    show a short message at the bottom
+//
+// A component is a file that does:  App.components.NAME = function(root){ ... }
+// and it appears wherever index.html has <section data-component="NAME">.
 
-.checklist{display:grid;gap:14px}
+window.App = (function(){
+  var C = window.LIST_CONFIG || {};
+  var DB = String(C.firebaseUrl || '').trim().replace(/\/+$/, '');
+  var LIST = String(C.listName || 'ours').replace(/[^a-z0-9_-]/gi, '') || 'ours';
+  var pending = 0, toastTimer;
 
-/* ---------- Counts and copy buttons ---------- */
-.checklist .bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
-.checklist .sub{margin:0;color:var(--muted);font-weight:500;font-variant-numeric:tabular-nums}
-.checklist .copy{display:flex;gap:8px}
-.checklist .pill{background:var(--card);border:1.5px solid var(--line);border-radius:999px;padding:9px 14px;font-weight:600;font-size:14px;color:var(--pink-deep)}
-.checklist .pill:hover{border-color:var(--pink)}
+  function toast(text){
+    var t = document.getElementById('toast'); if(!t) return;
+    t.textContent = text; t.classList.add('show');
+    clearTimeout(toastTimer); toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 2200);
+  }
 
-/* ---------- Add a task button ---------- */
-.checklist .addMain{width:100%;padding:16px;border-radius:22px;background:var(--pink);color:#fff;font:700 18px var(--display);box-shadow:0 8px 22px rgba(255,61,139,.35)}
-.checklist .addMain:hover{background:var(--pink-deep)}
+  // path is inside this list, e.g. '/items' or '/items/abc'
+  function api(method, path, body){
+    if(!DB) return Promise.reject(new Error('No database set in config.js'));
+    pending++;
+    return fetch(DB + '/lists/' + LIST + path + '.json', {
+      method: method, headers: {'Content-Type': 'application/json'},
+      body: body === undefined ? undefined : JSON.stringify(body)
+    }).then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function(j){ pending--; return j; },
+            function(e){ pending--; if(method !== 'GET') toast('Couldn’t save. Check your connection.'); throw e; });
+  }
 
-/* ---------- Category cards ---------- */
-.checklist .cats{display:grid;gap:14px}
-.checklist .cat{background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:0 8px 24px rgba(255,61,139,.08);overflow:hidden}
-.checklist .cat>header{display:flex;align-items:center;gap:10px;padding:12px 12px 12px 16px;background:linear-gradient(90deg,var(--blush),transparent)}
-.checklist .cat h2{font:600 20px/1.1 var(--display);margin:0;flex:1;min-width:0}
-.checklist .ce{font-size:22px}
-.checklist .n{font-size:13px;font-weight:700;color:var(--pink-deep);background:var(--card);border-radius:999px;padding:3px 9px;font-variant-numeric:tabular-nums}
-.checklist .plus{width:38px;height:38px;border-radius:50%;background:var(--pink);color:#fff;font-size:24px;line-height:1;display:grid;place-items:center;box-shadow:0 4px 12px rgba(255,61,139,.35)}
-.checklist .plus:hover{background:var(--pink-deep)}
+  function local(key, value){
+    key = 'ourlist_' + LIST + '_' + key;
+    try{
+      if(value === undefined) return JSON.parse(localStorage.getItem(key) || 'null');
+      localStorage.setItem(key, JSON.stringify(value));
+    }catch(e){ return null; }
+  }
 
-/* ---------- Task rows ---------- */
-.checklist ul{list-style:none;margin:0;padding:0}
-.checklist .task{display:flex;align-items:center;gap:12px;padding:10px 10px 10px 14px;border-top:1px solid var(--line)}
-.checklist .check{flex:none;width:28px;height:28px;border-radius:50%;border:2px solid var(--pink);background:var(--card);display:grid;place-items:center;color:#fff;font-weight:800;font-size:15px}
-.checklist .check:hover{background:var(--blush)}
-.checklist .task.is-done .check{background:var(--pink)}
-.checklist .emo{flex:none;width:42px;height:42px;border-radius:50%;background:var(--blush);display:grid;place-items:center;font-size:22px}
-.checklist .txt{flex:1;min-width:0;overflow-wrap:anywhere}
-.checklist .txt b{font-weight:600;display:block}
-.checklist .task.is-done b{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--soft)}
-.checklist .note{margin:2px 0 0;color:var(--muted);font-size:14px;cursor:text;border-radius:6px}
-.checklist .note:hover{text-decoration:underline dotted var(--soft)}
-.checklist .note.none{color:var(--soft);font-style:italic}
-.checklist .noteEdit{width:100%;margin-top:4px;font:14px/1.4 var(--body);color:var(--ink);background:var(--bg);border:1.5px solid var(--pink);border-radius:12px;padding:8px 10px;resize:vertical}
-.checklist .meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:6px}
-.checklist .meta small{color:var(--soft);font-size:12px;font-weight:600}
-.checklist .date{font:600 13px var(--body);color:var(--pink-deep);background:var(--blush);border:0;border-radius:999px;padding:6px 10px;max-width:150px}
-.checklist .del{flex:none;min-width:36px;height:36px;border-radius:999px;color:var(--soft);font-size:20px}
-.checklist .del:hover{color:var(--pink-deep)}
-.checklist .del.arm{background:var(--pink-deep);color:#fff;font-size:13px;font-weight:700;padding:0 12px}
-.checklist .empty{padding:14px 16px;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
+  function copy(text, okMessage){
+    function fallback(){
+      var ta = document.createElement('textarea'); ta.value = text;
+      ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try{ document.execCommand('copy'); toast(okMessage); }catch(e){ toast('Couldn’t copy on this browser.'); }
+      ta.remove();
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function(){ toast(okMessage); }, fallback);
+    else fallback();
+  }
 
-/* ---------- Done section (hidden until opened) ---------- */
-.checklist .doneToggle{width:100%;display:flex;align-items:center;justify-content:space-between;padding:16px;border-radius:22px;background:var(--card);border:1px solid var(--line);font:600 18px var(--display)}
-.checklist .chev{transition:transform .2s;color:var(--pink)}
-.checklist .doneToggle[aria-expanded="true"]{border-radius:22px 22px 0 0;border-bottom:0}
-.checklist .doneToggle[aria-expanded="true"] .chev{transform:rotate(180deg)}
-.checklist .doneWrap{background:var(--card);border:1px solid var(--line);border-top:0;border-radius:0 0 22px 22px;margin-top:-14px;overflow:hidden}
+  return {
+    config: C, hasDb: !!DB, api: api, local: local, copy: copy, toast: toast,
+    busy: function(){ return pending > 0; },
+    components: {}
+  };
+})();
 
-/* ---------- Add-task form ---------- */
-.checklist dialog{border:0;border-radius:24px;padding:22px;width:min(440px,calc(100% - 32px));color:var(--ink);background:var(--card);box-shadow:0 20px 60px rgba(59,15,38,.25)}
-.checklist dialog::backdrop{background:rgba(59,15,38,.35);backdrop-filter:blur(3px)}
-.checklist dialog h3{font:600 22px var(--display);margin:0 0 14px}
-.checklist dialog label{display:block;font-weight:600;font-size:14px;margin:12px 0 6px}
-.checklist dialog input,.checklist dialog textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:14px;padding:12px}
-.checklist dialog textarea{resize:vertical}
-.checklist .chips,.checklist .emrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.checklist .chip{padding:8px 12px;border-radius:999px;background:var(--blush);font-weight:600;font-size:14px}
-.checklist .chip[aria-checked="true"]{background:var(--pink);color:#fff}
-.checklist dialog .fEmoji{width:64px;text-align:center;font-size:24px;padding:8px}
-.checklist .pk{width:40px;height:40px;border-radius:12px;background:var(--blush);font-size:20px}
-.checklist .pk:hover{background:var(--line)}
-.checklist .err{color:var(--pink-deep);font-size:14px;font-weight:600;min-height:20px;margin:10px 0 0}
-.checklist .actions{display:flex;gap:8px;justify-content:flex-end;margin-top:8px}
-.checklist .actions button{padding:12px 18px;border-radius:999px;font-weight:700}
-.checklist .primary{background:var(--pink);color:#fff}
-.checklist .ghost{background:var(--blush);color:var(--pink-deep)}
+// Start every component placed in index.html
+document.addEventListener('DOMContentLoaded', function(){
+  var title = App.config.title || 'Our list';
+  document.title = title;
+  var h = document.getElementById('title'); if(h) h.textContent = title;
+
+  document.querySelectorAll('[data-component]').forEach(function(root){
+    var start = App.components[root.dataset.component];
+    if(!start){ root.textContent = 'Missing component "' + root.dataset.component + '". Check its script line in index.html.'; return; }
+    try{ start(root); }
+    catch(e){ root.textContent = 'The ' + root.dataset.component + ' couldn\u2019t start: ' + e.message; console.error(e); }
+  });
+});
